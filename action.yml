@@ -1,0 +1,29 @@
+name: "Tenant improvement permit budget"
+description: "Flag incomplete commercial permit exports and valuation outliers."
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  path:
+    description: Input to validate relative to the workspace
+    required: true
+  max-valuation:
+    description: "Expected max-valuation, for example 10000000"
+    required: false
+    default: ""
+outputs:
+  errors:
+    description: Number of findings
+    value: ${{ steps.validate.outputs.errors }}
+runs:
+  using: composite
+  steps:
+    - id: validate
+      shell: bash
+      env:
+        FILE_PATH: ${{ inputs.path }}
+        MAX_VALUATION: ${{ inputs.max-valuation }}
+      run: |
+          flags=()
+          if [[ -n "$MAX_VALUATION" ]]; then flags+=("--max-valuation=$MAX_VALUATION"); fi
+          python3 "$GITHUB_ACTION_PATH/check.py" "${flags[@]}" -- "$FILE_PATH"
